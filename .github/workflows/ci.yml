@@ -1,5 +1,5 @@
 
-name: AvendCrest Backend CI
+name: Novar Backend CI
 
 on:
   push:
@@ -100,12 +100,12 @@ jobs:
             exit 1
           fi
 
-          echo "Checking AvendCrest production API..."
+          echo "Checking InvestNovar production API..."
 
           for attempt in {1..12}; do
             if curl --fail --silent --show-error "$HEALTH_URL"; then
               echo ""
-              echo "AvendCrest production health check passed!"
+              echo "InvestNovar production health check passed!"
               exit 0
             fi
 
