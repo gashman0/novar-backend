@@ -17,7 +17,7 @@ const formatAmount = (amount, asset) =>
   `${Number(amount).toLocaleString("en-US")} ${asset}`;
 
 const withdrawalDetails = (withdrawal) => `
-  <div style="background:#f4f5f7;padding:18px;border-radius:8px;margin-top:20px;">
+  <div style="background:#EED9B9;padding:18px;border-radius:8px;margin-top:20px;">
 
     <p><strong>Withdrawal ID:</strong> ${escapeHtml(withdrawal.withdrawalId)}</p>
 
@@ -48,9 +48,9 @@ const withdrawalDetails = (withdrawal) => `
 `;
 
 const adminWithdrawalDetails = (user, withdrawal) => `
-  <div style="background:#f4f5f7;padding:18px;border-radius:8px;margin-top:20px;">
+  <div style="background:#EED9B9;padding:18px;border-radius:8px;margin-top:20px;">
 
-    <h3 style="margin-top:0;color:#E1161F;">User Information</h3>
+    <h3 style="margin-top:0;color:#9B0F06;">User Information</h3>
 
     <p><strong>Name:</strong> ${escapeHtml(user?.name || "Unavailable")}</p>
 
@@ -58,7 +58,7 @@ const adminWithdrawalDetails = (user, withdrawal) => `
 
     <hr style="border:none;border-top:1px solid #ddd;margin:18px 0;" />
 
-    <h3 style="color:#E1161F;">Withdrawal Information</h3>
+    <h3 style="color:#9B0F06;">Withdrawal Information</h3>
 
     ${withdrawalDetails(withdrawal)}
 
@@ -74,13 +74,13 @@ const baseTemplate = ({ title, name, message, details = "" }) => `
         <div style="text-align:left;margin-bottom:30px;">
           <img
             src="${LOGO_URL}"
-            alt="AvendCrest Logo"
+            alt="InvestNovar Logo"
             width="42"
             height="42"
             style="display:inline-block;vertical-align:middle;margin-right:9px;"
           />
-          <span style="font-size:25px;font-weight:700;color:#E1161F;vertical-align:middle;">
-            AvendCrest
+          <span style="font-size:25px;font-weight:700;color:#9B0F06;vertical-align:middle;">
+            InvestNovar
           </span>
         </div>
 
@@ -100,9 +100,8 @@ const baseTemplate = ({ title, name, message, details = "" }) => `
         </p>
 
         <p style="color:#999;font-size:12px;">
-          © ${new Date().getFullYear()} AvendCrest. All rights reserved.
+          © ${new Date().getFullYear()} InvestNovar. All rights reserved.
         </p>
-
       </div>
     </body>
   </html>
@@ -186,13 +185,13 @@ const withdrawalStatusTemplate = ({
         <div style="text-align:left;margin-bottom:30px;">
           <img
             src="${LOGO_URL}"
-            alt="AvendCrest Logo"
+            alt="InvestNovar Logo"
             width="42"
             height="42"
             style="display:inline-block;vertical-align:middle;margin-right:9px;"
           />
-          <span style="font-size:25px;font-weight:700;color:#E1161F;vertical-align:middle;">
-            AvendCrest
+          <span style="font-size:25px;font-weight:700;color:#9B0F06;vertical-align:middle;">
+            InvestNovar
           </span>
         </div>
 
@@ -211,7 +210,7 @@ const withdrawalStatusTemplate = ({
         </p>
 
         <p style="color:#999;font-size:12px;">
-          © ${new Date().getFullYear()} AvendCrest. All rights reserved.
+          © ${new Date().getFullYear()} InvestNovar. All rights reserved.
         </p>
       </div>
     </body>
