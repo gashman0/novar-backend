@@ -1,4 +1,3 @@
-
 const LOGO_URL = "https://www.avendcrest.com/Avend%20Creast%208.png";
 
 const escapeHtml = (value = "") =>
@@ -19,17 +18,17 @@ const baseTemplate = ({ title, name, message, details = "" }) => `
     <body style="margin:0;padding:30px 15px;background:#f4f5f7;font-family:Arial,sans-serif;color:#15181E;">
       <div style="max-width:560px;margin:auto;padding:35px;background:#fff;border-radius:12px;">
 
-        <!-- AvendCrest Branding -->
+        <!-- InvestNovar Branding -->
         <div style="text-align:left;margin-bottom:30px;">
           <img
             src="${LOGO_URL}"
-            alt="AvendCrest Logo"
+            alt="InvestNovar Logo"
             width="42"
             height="42"
             style="display:inline-block;vertical-align:middle;margin-right:9px;"
           />
-          <span style="font-size:25px;font-weight:700;color:#E1161F;vertical-align:middle;">
-            AvendCrest
+          <span style="font-size:25px;font-weight:700;color:#9B0F06;vertical-align:middle;">
+            InvestNovar
           </span>
         </div>
 
@@ -48,7 +47,7 @@ const baseTemplate = ({ title, name, message, details = "" }) => `
         </p>
 
         <p style="color:#999;font-size:12px;">
-          © ${new Date().getFullYear()} AvendCrest. All rights reserved.
+          © ${new Date().getFullYear()} InvestNovar. All rights reserved.
         </p>
       </div>
     </body>
@@ -56,7 +55,7 @@ const baseTemplate = ({ title, name, message, details = "" }) => `
 `;
 
 const depositDetails = (deposit) => `
-  <div style="background:#f4f5f7;padding:18px;border-radius:8px;margin-top:20px;">
+  <div style="background:#EED9B9;padding:18px;border-radius:8px;margin-top:20px;">
 
     <p><strong>Deposit ID:</strong> ${escapeHtml(deposit.depositId)}</p>
 
@@ -75,9 +74,9 @@ const depositDetails = (deposit) => `
 `;
 
 const adminDepositDetails = (user, deposit) => `
-  <div style="background:#f4f5f7;padding:18px;border-radius:8px;margin-top:20px;">
+  <div style="background:#EED9B9;padding:18px;border-radius:8px;margin-top:20px;">
 
-    <h3 style="margin-top:0;color:#E1161F;">Depositor Information</h3>
+    <h3 style="margin-top:0;color:#9B0F06;">Depositor Information</h3>
 
     <p><strong>Name:</strong> ${escapeHtml(user.name)}</p>
 
@@ -85,7 +84,7 @@ const adminDepositDetails = (user, deposit) => `
 
     <hr style="border:none;border-top:1px solid #ddd;margin:18px 0;" />
 
-    <h3 style="color:#E1161F;">Deposit Information</h3>
+    <h3 style="color:#9B0F06;">Deposit Information</h3>
 
     <p><strong>Deposit ID:</strong> ${escapeHtml(deposit.depositId)}</p>
 
@@ -127,7 +126,7 @@ USD Value: $${Number(deposit.amountUSD).toFixed(2)}
 Network: ${deposit.network}
 Transaction ID (TXID): ${deposit.txHash || "Not provided"}
 
-Thank you for using AvendCrest.`,
+Thank you for using InvestNovar.`,
 });
 
 export const depositApprovedEmail = (name, deposit) => ({
@@ -151,7 +150,7 @@ USD Value: $${Number(deposit.amountUSD).toFixed(2)}
 Network: ${deposit.network}
 Transaction ID (TXID): ${deposit.txHash || "Not provided"}
 
-Thank you for using AvendCrest.`,
+Thank you for using InvestNovar.`,
 });
 
 export const depositRejectedEmail = (name, deposit) => ({

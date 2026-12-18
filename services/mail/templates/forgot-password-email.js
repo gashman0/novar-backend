@@ -1,8 +1,7 @@
-
 const LOGO_URL = "https://www.avendcrest.com/Avend%20Creast%208.png";
 
 export const forgotPasswordEmailTemplate = (name, resetUrl) => ({
-  subject: "Reset Your AvendCrest Password",
+  subject: "Reset Your InvestNovar Password",
 
   html: `
     <!DOCTYPE html>
@@ -22,14 +21,14 @@ export const forgotPasswordEmailTemplate = (name, resetUrl) => ({
           border-radius: 12px;
         ">
 
-          <!-- AvendCrest Branding -->
+          <!-- InvestNovar Branding -->
           <div style="
             text-align: left;
             margin-bottom: 30px;
           ">
             <img
               src="${LOGO_URL}"
-              alt="AvendCrest Logo"
+              alt="InvestNovar Logo"
               width="42"
               height="42"
               style="
@@ -42,10 +41,10 @@ export const forgotPasswordEmailTemplate = (name, resetUrl) => ({
             <span style="
               font-size: 25px;
               font-weight: 700;
-              color: #E1161F;
+              color: #9B0F06;
               vertical-align: middle;
             ">
-              AvendCrest
+              InvestNovar
             </span>
           </div>
 
@@ -55,7 +54,7 @@ export const forgotPasswordEmailTemplate = (name, resetUrl) => ({
 
           <p>
             We received a request to reset the password associated
-            with your AvendCrest account.
+            with your InvestNovar account.
           </p>
 
           <p>
@@ -68,7 +67,7 @@ export const forgotPasswordEmailTemplate = (name, resetUrl) => ({
               display: inline-block;
               margin-top: 15px;
               padding: 13px 22px;
-              background: #E1161F;
+              background: #9B0F06;
               color: #ffffff;
               text-decoration: none;
               border-radius: 7px;
@@ -124,7 +123,7 @@ export const forgotPasswordEmailTemplate = (name, resetUrl) => ({
           </p>
 
           <p style="color: #999; font-size: 12px;">
-            © ${new Date().getFullYear()} AvendCrest. All rights reserved.
+            © ${new Date().getFullYear()} InvestNovar. All rights reserved.
           </p>
 
         </div>
@@ -133,11 +132,11 @@ export const forgotPasswordEmailTemplate = (name, resetUrl) => ({
   `,
 
   text: `
-Password Reset Request - AvendCrest
+Password Reset Request - InvestNovar
 
 Hello ${name},
 
-We received a request to reset the password associated with your AvendCrest account.
+We received a request to reset the password associated with your InvestNovar account.
 
 Use the link below to create a new password:
 
@@ -149,7 +148,7 @@ If you didn't request this password reset, you can safely ignore this email.
 
 Need help? Contact ${process.env.MAIL_REPLY_TO}.
 
-© ${new Date().getFullYear()} AvendCrest. All rights reserved.
+© ${new Date().getFullYear()} InvestNovar. All rights reserved.
   `,
 });
 

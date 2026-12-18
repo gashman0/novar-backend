@@ -1,4 +1,3 @@
-
 const LOGO_URL = "https://www.avendcrest.com/Avend%20Creast%208.png";
 
 const escapeHtml = (value = "") =>
@@ -25,7 +24,7 @@ const formatDate = (date) =>
   });
 
 const investmentDetails = (investment) => `
-  <div style="background:#f4f5f7;padding:18px;border-radius:8px;margin-top:20px;">
+  <div style="background:#EED9B9;padding:18px;border-radius:8px;margin-top:20px;">
 
     <p><strong>Investment ID:</strong> ${escapeHtml(investment.investmentId)}</p>
 
@@ -51,9 +50,9 @@ const investmentDetails = (investment) => `
 `;
 
 const adminInvestmentDetails = (user, investment) => `
-  <div style="background:#f4f5f7;padding:18px;border-radius:8px;margin-top:20px;">
+  <div style="background:#EED9B9;padding:18px;border-radius:8px;margin-top:20px;">
 
-    <h3 style="margin-top:0;color:#E1161F;">Investor Information</h3>
+    <h3 style="margin-top:0;color:#9B0F06;">Investor Information</h3>
 
     <p><strong>Name:</strong> ${escapeHtml(user.name)}</p>
 
@@ -61,7 +60,7 @@ const adminInvestmentDetails = (user, investment) => `
 
     <hr style="border:none;border-top:1px solid #ddd;margin:18px 0;" />
 
-    <h3 style="color:#E1161F;">Investment Information</h3>
+    <h3 style="color:#9B0F06;">Investment Information</h3>
 
     ${investmentDetails(investment)}
 
@@ -77,13 +76,13 @@ const baseTemplate = ({ title, name, message, details = "" }) => `
         <div style="text-align:left;margin-bottom:30px;">
           <img
             src="${LOGO_URL}"
-            alt="AvendCrest Logo"
+            alt="InvestNovar Logo"
             width="42"
             height="42"
             style="display:inline-block;vertical-align:middle;margin-right:9px;"
           />
-          <span style="font-size:25px;font-weight:700;color:#E1161F;vertical-align:middle;">
-            AvendCrest
+          <span style="font-size:25px;font-weight:700;color:#9B0F06;vertical-align:middle;">
+            InvestNovar
           </span>
         </div>
 
@@ -103,7 +102,7 @@ const baseTemplate = ({ title, name, message, details = "" }) => `
         </p>
 
         <p style="color:#999;font-size:12px;">
-          © ${new Date().getFullYear()} AvendCrest. All rights reserved.
+          © ${new Date().getFullYear()} InvestNovar. All rights reserved.
         </p>
       </div>
     </body>
@@ -117,7 +116,7 @@ export const investmentCreatedEmail = (name, investment) => ({
     title: "Investment Created Successfully!",
     name,
     message:
-      "Your investment has been created successfully. You can monitor its progress and returns from your AvendCrest dashboard.",
+      "Your investment has been created successfully. You can monitor its progress and returns from your InvestNovar dashboard.",
     details: investmentDetails(investment),
   }),
 
@@ -136,7 +135,7 @@ Start Date: ${formatDate(investment.startDate)}
 Maturity Date: ${formatDate(investment.maturityDate)}
 Status: ${investment.status}
 
-Thank you for choosing AvendCrest.
+Thank you for choosing InvestNovar.
 
 Questions? Contact ${process.env.MAIL_REPLY_TO}.`,
 });
@@ -148,7 +147,7 @@ export const adminNewInvestmentEmail = (user, investment) => ({
     title: "New Investment Created",
     name: "Administrator",
     message:
-      "A user has successfully created a new investment on AvendCrest. The investment details are provided below.",
+      "A user has successfully created a new investment on InvestNovar. The investment details are provided below.",
     details: adminInvestmentDetails(user, investment),
   }),
 

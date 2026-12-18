@@ -10,7 +10,7 @@ const seedAdmin = async () => {
     const mongoUri = process.env.MONGO_URI;
 
     const name = process.env.ADMIN_NAME;
-    const email = process.env.ADMIN_EMAIL?.toLowerCase().trim();
+    const email = process.env.ADMIN_USER_EMAIL?.toLowerCase().trim();
     const password = process.env.ADMIN_PASSWORD;
 
     if (!mongoUri) {

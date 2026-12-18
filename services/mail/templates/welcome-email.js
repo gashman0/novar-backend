@@ -1,8 +1,7 @@
-
-const LOGO_URL = "https://www.avendcrest.com/Avend%20Creast%208.png";
+const LOGO_URL = "https://www.investnovar.com/Avend%20Creast%208.png";
 
 export const welcomeEmailTemplate = (name) => ({
-  subject: "Welcome to AvendCrest!",
+  subject: "Welcome to InvestNovar!",
 
   html: `
     <!DOCTYPE html>
@@ -22,14 +21,14 @@ export const welcomeEmailTemplate = (name) => ({
           border-radius: 12px;
         ">
 
-          <!-- AvendCrest Branding -->
+          <!-- InvestNovar Branding -->
           <div style="
             text-align: left;
             margin-bottom: 30px;
           ">
             <img
               src="${LOGO_URL}"
-              alt="AvendCrest Logo"
+              alt="InvestNovar Logo"
               width="42"
               height="42"
               style="
@@ -42,17 +41,17 @@ export const welcomeEmailTemplate = (name) => ({
             <span style="
               font-size: 25px;
               font-weight: 700;
-              color: #E1161F;
+              color: #9B0F06;
               vertical-align: middle;
             ">
-              AvendCrest
+              InvestNovar
             </span>
           </div>
 
           <h2>Welcome, ${escapeHtml(name)}!</h2>
 
           <p>
-            Your AvendCrest account has been successfully created.
+            Your InvestNovar account has been successfully created.
             We're delighted to have you with us.
           </p>
 
@@ -67,7 +66,7 @@ export const welcomeEmailTemplate = (name) => ({
               display: inline-block;
               margin-top: 15px;
               padding: 13px 22px;
-              background: #E1161F;
+              background: #9B0F06;
               color: #ffffff;
               text-decoration: none;
               border-radius: 7px;
@@ -89,7 +88,7 @@ export const welcomeEmailTemplate = (name) => ({
           </p>
 
           <p style="color: #999; font-size: 12px;">
-            © ${new Date().getFullYear()} AvendCrest. All rights reserved.
+            © ${new Date().getFullYear()} InvestNovar. All rights reserved.
           </p>
 
         </div>
@@ -98,7 +97,7 @@ export const welcomeEmailTemplate = (name) => ({
   `,
 
   text: `
-Welcome to AvendCrest, ${name}!
+Welcome to InvestNovar, ${name}!
 
 Your account has been successfully created.
 
