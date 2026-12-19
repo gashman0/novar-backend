@@ -16,7 +16,7 @@ import { adminForgotPassword } from "../../controllers/admin-auth/admin-forgot-p
 import { forgotPasswordLimiter } from "../../middleware/auth-rate-limit.js";
 import { adminResetPassword } from "../../controllers/admin-auth/admin-reset-password-controller.js";
 import { getAllDepositWallets, createDepositWallet, updateDepositWallet, updateDepositWalletStatus, deleteDepositWallet } from "../../controllers/admin/deposit-wallet-controller.js";
-
+import { getAllContactMessages, getContactMessageById, updateContactMessageStatus } from "../../controllers/admin/contact-message-controller.js";
 
 const adminAuthRouter = express.Router();
 
@@ -65,6 +65,27 @@ adminAuthRouter.post("/deposit-wallets", protectAdmin, createDepositWallet);
 adminAuthRouter.patch("/deposit-wallets/:id", protectAdmin, updateDepositWallet);
 adminAuthRouter.patch("/deposit-wallets/:id/status", protectAdmin, updateDepositWalletStatus);
 adminAuthRouter.delete("/deposit-wallets/:id", protectAdmin, deleteDepositWallet); 
+
+
+// Contact message management
+adminAuthRouter.get(
+  "/contact-messages",
+  protectAdmin,
+  getAllContactMessages
+);
+
+adminAuthRouter.get(
+  "/contact-messages/:id",
+  protectAdmin,
+  getContactMessageById
+);
+
+adminAuthRouter.patch(
+  "/contact-messages/:id/status",
+  protectAdmin,
+  updateContactMessageStatus
+);
+
 
 
 

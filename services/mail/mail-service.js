@@ -1,21 +1,21 @@
 
 import resend from "../../config/resend.js";
 
-
 export const sendEmail = async ({
   to,
   subject,
   html,
   text,
-  replyTo = process.env.MAIL_REPLY_TO,
+  from = process.env.MAIL_FROM,
+  replyTo = process.env.REPLY_TO,
 }) => {
   try {
-    if (!process.env.MAIL_FROM) {
-      throw new Error("MAIL_FROM is not configured.");
+    if (!from) {
+      throw new Error("Email sender is not configured.");
     }
 
     const { data, error } = await resend.emails.send({
-      from: process.env.MAIL_FROM,
+      from,
       to: Array.isArray(to) ? to : [to],
       subject,
       html,
