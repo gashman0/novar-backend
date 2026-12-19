@@ -26,6 +26,7 @@ import { getReferralDashboard } from "../../controllers/user/referral-controller
 import { requestWithdrawal } from "../../controllers/user/withdrawal-controller.js";
 import { forgotPassword } from "../../controllers/user-auth/forgot-password-controller.js";
 import { resetPassword } from "../../controllers/user-auth/reset-password-controller.js";
+import { submitContactMessage } from "../../controllers/user/contact-controller.js";
 
 const authRouter = express.Router();
 
@@ -63,5 +64,7 @@ authRouter.post("/investments/create", protectUser, createInvestment);
 
 authRouter.get("/referrals", protectUser, getReferralDashboard);
 authRouter.post("/withdrawals", protectUser, requestWithdrawal);
+
+authRouter.post("/contact", submitContactMessage);
 
 export default authRouter;
