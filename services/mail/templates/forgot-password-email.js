@@ -1,4 +1,4 @@
-const LOGO_URL = "https://www.avendcrest.com/Avend%20Creast%208.png";
+const LOGO_URL = "https://www.investnovar.com/darkLogo.png";
 
 export const forgotPasswordEmailTemplate = (name, resetUrl) => ({
   subject: "Reset Your InvestNovar Password",

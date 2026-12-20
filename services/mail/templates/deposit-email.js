@@ -1,4 +1,4 @@
-const LOGO_URL = "https://www.avendcrest.com/Avend%20Creast%208.png";
+const LOGO_URL = "https://www.investnovar.com/darkLogo.png";
 
 const escapeHtml = (value = "") =>
   String(value).replace(/[&<>"']/g, (char) => ({

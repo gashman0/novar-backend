@@ -1,5 +1,5 @@
 
-const LOGO_URL = "https://www.investnovar.com/Avend%20Creast%208.png";
+const LOGO_URL = "https://www.investnovar.com/darkLogo.png";
 
 // Escape HTML to prevent injected markup in email content
 const escapeHtml = (value = "") =>
