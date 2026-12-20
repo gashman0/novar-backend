@@ -27,6 +27,8 @@ import { requestWithdrawal } from "../../controllers/user/withdrawal-controller.
 import { forgotPassword } from "../../controllers/user-auth/forgot-password-controller.js";
 import { resetPassword } from "../../controllers/user-auth/reset-password-controller.js";
 import { submitContactMessage } from "../../controllers/user/contact-controller.js";
+import { requestEmailVerification, verifyEmail } from "../../controllers/user/email-verification-controller.js";
+import { updateProfile, updateEmail, changePassword } from "../../controllers/user/profile-settings-controller.js";
 
 const authRouter = express.Router();
 
@@ -66,5 +68,27 @@ authRouter.get("/referrals", protectUser, getReferralDashboard);
 authRouter.post("/withdrawals", protectUser, requestWithdrawal);
 
 authRouter.post("/contact", submitContactMessage);
+
+authRouter.post(
+  "/profile/email/request-verification",
+  protectUser,
+  requestEmailVerification
+);
+
+authRouter.post(
+  "/profile/email/verify",
+  protectUser,
+  verifyEmail
+);
+
+authRouter.patch("/profile", protectUser, updateProfile);
+
+authRouter.patch("/profile/email", protectUser, updateEmail);
+
+authRouter.patch(
+  "/profile/change-password",
+  protectUser,
+  changePassword
+);
 
 export default authRouter;

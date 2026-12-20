@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 import crypto from "crypto";
 
@@ -63,6 +62,31 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["Active", "Inactive", "Suspended"],
       default: "Active",
+    },
+
+    dateOfBirth: {
+      type: Date,
+      default: null,
+    },
+
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    emailVerificationCode: {
+      type: String,
+      default: null,
+    },
+
+    emailVerificationExpires: {
+      type: Date,
+      default: null,
+    },
+
+    emailVerificationAttempts: {
+      type: Number,
+      default: 0,
     },
 
     tokenVersion: {
