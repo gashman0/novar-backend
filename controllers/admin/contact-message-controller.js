@@ -1,11 +1,26 @@
 
 import mongoose from "mongoose";
 import ContactMessage from "../../models/contact-message-model.js";
+import { sendEmail } from "../../services/mail/mail-service.js";
 
 const allowedStatuses = ["new", "read", "replied", "closed"];
 
 const escapeRegex = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Escape HTML to prevent injected HTML in customer-facing emails
+const escapeHtml = (value = "") =>
+  value.replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[character];
+  });
 
 // Get all contact messages
 export const getAllContactMessages = async (req, res) => {
@@ -163,6 +178,7 @@ export const getContactMessageById = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+
       message: {
         id: message._id.toString(),
         name: message.name,
@@ -171,10 +187,15 @@ export const getContactMessageById = async (req, res) => {
         subject: message.subject,
         message: message.message,
         status: message.status,
+
         adminEmailStatus: message.adminEmailStatus,
         adminEmailId: message.adminEmailId,
+
         customerEmailStatus: message.customerEmailStatus,
         customerEmailId: message.customerEmailId,
+
+        adminReply: message.adminReply || null,
+
         createdAt: message.createdAt,
         updatedAt: message.updatedAt,
       },
@@ -225,6 +246,7 @@ export const updateContactMessageStatus = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Contact message status updated successfully.",
+
       contactMessage: {
         id: updatedMessage._id.toString(),
         status: updatedMessage.status,
@@ -237,6 +259,145 @@ export const updateContactMessageStatus = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to update contact message status.",
+    });
+  }
+};
+
+// Reply to a contact message
+export const replyToContactMessage = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { message: replyMessage } = req.body;
+
+    // Validate message ID
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid contact message ID.",
+      });
+    }
+
+    // Validate reply content
+    if (
+      typeof replyMessage !== "string" ||
+      !replyMessage.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a reply message.",
+      });
+    }
+
+    const trimmedReply = replyMessage.trim();
+
+    if (trimmedReply.length > 5000) {
+      return res.status(400).json({
+        success: false,
+        message: "Reply cannot exceed 5000 characters.",
+      });
+    }
+
+    // Find original enquiry
+    const contactMessage = await ContactMessage.findById(id);
+
+    if (!contactMessage) {
+      return res.status(404).json({
+        success: false,
+        message: "Contact message not found.",
+      });
+    }
+
+    // Prepare email subject
+    const replySubject = /^re\s*:/i.test(contactMessage.subject)
+      ? contactMessage.subject
+      : `Re: ${contactMessage.subject}`;
+
+    // Prepare email content
+    const safeReply = escapeHtml(trimmedReply).replace(/\n/g, "<br>");
+
+    const html = `
+      <div style="font-family: Arial, sans-serif; line-height: 1.7; color: #333;">
+        <h2 style="color: #5E0006;">InvestNovar Support</h2>
+
+        <p>Hello ${escapeHtml(contactMessage.name)},</p>
+
+        <p>${safeReply}</p>
+
+        <p>
+          Thank you for contacting InvestNovar.
+          If you have any further questions, please feel free to reply to this email.
+        </p>
+
+        <p>
+          Best regards,<br />
+          <strong>InvestNovar Support Team</strong>
+        </p>
+      </div>
+    `;
+
+    const text = `Hello ${contactMessage.name},
+
+${trimmedReply}
+
+Thank you for contacting InvestNovar.
+
+Best regards,
+InvestNovar Support Team`;
+
+    // Send email using existing Resend utility
+    const emailResult = await sendEmail({
+      to: contactMessage.email,
+      subject: replySubject,
+      html,
+      text,
+    });
+
+    // Stop if email delivery request fails
+    if (!emailResult.success) {
+      return res.status(502).json({
+        success: false,
+        message: "Unable to send reply. Please try again.",
+      });
+    }
+
+    const sentAt = new Date();
+
+    // Save reply and update enquiry status
+    contactMessage.adminReply = {
+      subject: replySubject,
+      message: trimmedReply,
+      sentAt,
+      emailId: emailResult.emailId || null,
+    };
+
+    contactMessage.status = "replied";
+
+    await contactMessage.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Reply sent successfully.",
+
+      contactMessage: {
+        id: contactMessage._id.toString(),
+        status: contactMessage.status,
+
+        adminReply: {
+          subject: contactMessage.adminReply.subject,
+          message: contactMessage.adminReply.message,
+          sentAt: contactMessage.adminReply.sentAt,
+          emailId: contactMessage.adminReply.emailId,
+        },
+
+        updatedAt: contactMessage.updatedAt,
+      },
+    });
+  } catch (error) {
+    console.error("Reply to contact message error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to send contact message reply.",
     });
   }
 };
