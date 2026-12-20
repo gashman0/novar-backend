@@ -66,10 +66,33 @@ const contactMessageSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+
+    // Admin reply information
+    adminReply: {
+      subject: {
+        type: String,
+        default: null,
+      },
+
+      message: {
+        type: String,
+        default: null,
+      },
+
+      sentAt: {
+        type: Date,
+        default: null,
+      },
+
+      emailId: {
+        type: String,
+        default: null,
+      },
+    },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 contactMessageSchema.index({ createdAt: -1 });
