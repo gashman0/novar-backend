@@ -50,6 +50,11 @@ import {
 } from "../../controllers/admin/contact-message-controller.js";
 import { replyToContactMessage } from "../../controllers/admin/contact-message-controller.js";
 import { sendEmailToUser } from "../../controllers/admin/users-controller.js";
+import {
+  searchFundingCustomers,
+  fundCustomerWallet,
+  getWalletFundingQuote,
+} from "../../controllers/admin/wallet-funding-controller.js";
 
 const adminAuthRouter = express.Router();
 
@@ -162,7 +167,22 @@ adminAuthRouter.post(
 adminAuthRouter.post(
   "/users/:userId/send-email",
   protectAdmin,
-  sendEmailToUser
+  sendEmailToUser,
 );
+
+// Manual customer wallet funding
+adminAuthRouter.get(
+  "/wallet-funding/customers",
+  protectAdmin,
+  searchFundingCustomers,
+);
+
+adminAuthRouter.get(
+  "/wallet-funding/quote",
+  protectAdmin,
+  getWalletFundingQuote
+);
+
+adminAuthRouter.post("/wallet-funding", protectAdmin, fundCustomerWallet);
 
 export default adminAuthRouter;
