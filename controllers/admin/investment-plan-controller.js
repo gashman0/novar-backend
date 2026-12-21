@@ -1,14 +1,18 @@
+
 import mongoose from "mongoose";
 import InvestmentPlan from "../../models/investment-plan-model.js";
 import Investment from "../../models/investment-model.js";
-
 
 // Escape special regex characters in search input.
 const escapeRegex = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Validate and normalize plan data.
-const validatePlanData = (data, isUpdate = false) => {
+const validatePlanData = (
+  data,
+  isUpdate = false,
+  currentPlan = null
+) => {
   const errors = [];
 
   const requiredFields = [
@@ -43,8 +47,20 @@ const validatePlanData = (data, isUpdate = false) => {
     errors.push("Plan description cannot be empty.");
   }
 
-  const minInvestment = Number(data.minInvestment);
-  const maxInvestment = Number(data.maxInvestment);
+  const minInvestment =
+    data.minInvestment === undefined
+      ? undefined
+      : Number(data.minInvestment);
+
+  const maxInvestment =
+    data.maxInvestment === undefined
+      ? undefined
+      : data.maxInvestment === null ||
+        (typeof data.maxInvestment === "string" &&
+          data.maxInvestment.trim().toLowerCase() === "unlimited")
+      ? null
+      : Number(data.maxInvestment);
+
   const dailyRoi = Number(data.dailyRoi);
   const durationDays = Number(data.durationDays);
 
@@ -52,34 +68,56 @@ const validatePlanData = (data, isUpdate = false) => {
     data.minInvestment !== undefined &&
     (!Number.isFinite(minInvestment) || minInvestment < 0)
   ) {
-    errors.push("Minimum investment must be a valid non-negative number.");
+    errors.push(
+      "Minimum investment must be a valid non-negative number."
+    );
   }
 
   if (
     data.maxInvestment !== undefined &&
+    maxInvestment !== null &&
     (!Number.isFinite(maxInvestment) || maxInvestment < 0)
   ) {
-    errors.push("Maximum investment must be a valid non-negative number.");
+    errors.push(
+      "Maximum investment must be a valid non-negative number or Unlimited."
+    );
   }
 
   if (
     data.dailyRoi !== undefined &&
     (!Number.isFinite(dailyRoi) || dailyRoi < 0)
   ) {
-    errors.push("Daily ROI must be a valid non-negative number.");
+    errors.push(
+      "Daily ROI must be a valid non-negative number."
+    );
   }
 
   if (
     data.durationDays !== undefined &&
     (!Number.isInteger(durationDays) || durationDays < 1)
   ) {
-    errors.push("Duration must be a positive whole number of days.");
+    errors.push(
+      "Duration must be a positive whole number of days."
+    );
   }
 
+  // Validate the effective range, including existing values during updates.
+  const effectiveMin =
+    minInvestment !== undefined
+      ? minInvestment
+      : currentPlan?.minInvestment;
+
+  const effectiveMax =
+    maxInvestment !== undefined
+      ? maxInvestment
+      : currentPlan?.maxInvestment ?? null;
+
   if (
-    data.minInvestment !== undefined &&
-    data.maxInvestment !== undefined &&
-    minInvestment > maxInvestment
+    effectiveMin !== undefined &&
+    effectiveMin !== null &&
+    effectiveMax !== null &&
+    effectiveMax !== undefined &&
+    effectiveMax < effectiveMin
   ) {
     errors.push(
       "Maximum investment cannot be lower than minimum investment."
@@ -90,10 +128,13 @@ const validatePlanData = (data, isUpdate = false) => {
     data.features !== undefined &&
     (!Array.isArray(data.features) ||
       !data.features.every(
-        (feature) => typeof feature === "string" && feature.trim()
+        (feature) =>
+          typeof feature === "string" && feature.trim()
       ))
   ) {
-    errors.push("Features must be an array of non-empty strings.");
+    errors.push(
+      "Features must be an array of non-empty strings."
+    );
   }
 
   if (
@@ -107,7 +148,9 @@ const validatePlanData = (data, isUpdate = false) => {
     data.status !== undefined &&
     !["active", "inactive"].includes(data.status)
   ) {
-    errors.push("Status must be either active or inactive.");
+    errors.push(
+      "Status must be either active or inactive."
+    );
   }
 
   return {
@@ -116,27 +159,37 @@ const validatePlanData = (data, isUpdate = false) => {
       ...(data.name !== undefined && {
         name: data.name.trim(),
       }),
+
       ...(data.description !== undefined && {
         description: data.description.trim(),
       }),
+
       ...(data.minInvestment !== undefined && {
         minInvestment,
       }),
+
       ...(data.maxInvestment !== undefined && {
         maxInvestment,
       }),
+
       ...(data.dailyRoi !== undefined && {
         dailyRoi,
       }),
+
       ...(data.durationDays !== undefined && {
         durationDays,
       }),
+
       ...(data.features !== undefined && {
-        features: data.features.map((feature) => feature.trim()),
+        features: data.features.map((feature) =>
+          feature.trim()
+        ),
       }),
+
       ...(data.featured !== undefined && {
         featured: data.featured,
       }),
+
       ...(data.status !== undefined && {
         status: data.status,
       }),
@@ -147,11 +200,17 @@ const validatePlanData = (data, isUpdate = false) => {
 // GET ALL INVESTMENT PLANS
 export const getAllInvestmentPlans = async (req, res) => {
   try {
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const page = Math.max(
+      1,
+      Number.parseInt(req.query.page, 10) || 1
+    );
 
     const limit = Math.min(
       100,
-      Math.max(1, Number.parseInt(req.query.limit, 10) || 10)
+      Math.max(
+        1,
+        Number.parseInt(req.query.limit, 10) || 10
+      )
     );
 
     const skip = (page - 1) * limit;
@@ -162,7 +221,10 @@ export const getAllInvestmentPlans = async (req, res) => {
     const filter = {};
 
     if (search) {
-      const searchRegex = new RegExp(escapeRegex(search), "i");
+      const searchRegex = new RegExp(
+        escapeRegex(search),
+        "i"
+      );
 
       filter.$or = [
         { name: searchRegex },
@@ -206,11 +268,17 @@ export const getAllInvestmentPlans = async (req, res) => {
 
       InvestmentPlan.countDocuments(),
 
-      InvestmentPlan.countDocuments({ status: "active" }),
+      InvestmentPlan.countDocuments({
+        status: "active",
+      }),
 
-      InvestmentPlan.countDocuments({ status: "inactive" }),
+      InvestmentPlan.countDocuments({
+        status: "inactive",
+      }),
 
-      InvestmentPlan.countDocuments({ featured: true }),
+      InvestmentPlan.countDocuments({
+        featured: true,
+      }),
     ]);
 
     const totalPages = Math.ceil(totalPlans / limit);
@@ -282,7 +350,8 @@ export const createInvestmentPlan = async (req, res) => {
     if (existingPlan) {
       return res.status(409).json({
         success: false,
-        message: "An investment plan with this name already exists.",
+        message:
+          "An investment plan with this name already exists.",
       });
     }
 
@@ -317,7 +386,8 @@ export const createInvestmentPlan = async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: "An investment plan with this name already exists.",
+        message:
+          "An investment plan with this name already exists.",
       });
     }
 
@@ -337,6 +407,15 @@ export const updateInvestmentPlan = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Invalid investment plan ID.",
+      });
+    }
+
+    const existingPlan = await InvestmentPlan.findById(id);
+
+    if (!existingPlan) {
+      return res.status(404).json({
+        success: false,
+        message: "Investment plan not found.",
       });
     }
 
@@ -367,22 +446,17 @@ export const updateInvestmentPlan = async (req, res) => {
       });
     }
 
-    const { errors, data } = validatePlanData(updates, true);
+    const { errors, data } = validatePlanData(
+      updates,
+      true,
+      existingPlan
+    );
 
     if (errors.length > 0) {
       return res.status(400).json({
         success: false,
         message: errors[0],
         errors,
-      });
-    }
-
-    const existingPlan = await InvestmentPlan.findById(id);
-
-    if (!existingPlan) {
-      return res.status(404).json({
-        success: false,
-        message: "Investment plan not found.",
       });
     }
 
@@ -398,7 +472,8 @@ export const updateInvestmentPlan = async (req, res) => {
       if (duplicatePlan) {
         return res.status(409).json({
           success: false,
-          message: "Another investment plan already uses this name.",
+          message:
+            "Another investment plan already uses this name.",
         });
       }
     }
@@ -436,7 +511,8 @@ export const updateInvestmentPlan = async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: "An investment plan with this name already exists.",
+        message:
+          "An investment plan with this name already exists.",
       });
     }
 
@@ -485,7 +561,9 @@ export const updateInvestmentPlanStatus = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: `Investment plan ${status === "active" ? "activated" : "deactivated"} successfully.`,
+      message: `Investment plan ${
+        status === "active" ? "activated" : "deactivated"
+      } successfully.`,
       plan: {
         id: plan._id,
         name: plan.name,
@@ -493,7 +571,10 @@ export const updateInvestmentPlanStatus = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Update investment plan status error:", error);
+    console.error(
+      "Update investment plan status error:",
+      error
+    );
 
     return res.status(500).json({
       success: false,
