@@ -26,7 +26,28 @@ const transactionSchema = new mongoose.Schema(
         "roi",
         "principal_return",
         "referral_reward",
+        "InvestNovar_credit",
       ],
+    },
+
+    // Market price used when converting the admin's USD funding amount.
+    priceUSD: {
+      type: Number,
+      min: 0,
+    },
+
+    // Prevents the same funding request from being processed twice.
+    idempotencyKey: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+    },
+
+    // Administrator responsible for the funding.
+    admin: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Admin",
     },
 
     asset: {
