@@ -114,7 +114,12 @@ export const createInvestment = async (req, res) => {
         throw error;
       }
 
-      if (investmentAmount > plan.maxInvestment) {
+      // Enforce maximum only when the plan has a finite maximum.
+      if (
+        plan.maxInvestment !== null &&
+        plan.maxInvestment !== undefined &&
+        investmentAmount > plan.maxInvestment
+      ) {
         const error = new Error(
           `Maximum investment for this plan is $${plan.maxInvestment}.`,
         );

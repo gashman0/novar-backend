@@ -24,8 +24,9 @@ const investmentPlanSchema = new mongoose.Schema(
 
     maxInvestment: {
       type: Number,
-      required: true,
+      // required: true,
       min: 0,
+      default: null,
     },
 
     // Stored as a percentage.
@@ -68,7 +69,7 @@ const investmentPlanSchema = new mongoose.Schema(
 // Ensure the maximum investment is not below the minimum.
 investmentPlanSchema.pre("validate", function () {
   if (
-    this.minInvestment !== undefined &&
+    this.minInvestment !== null &&
     this.maxInvestment !== undefined &&
     this.maxInvestment < this.minInvestment
   ) {
