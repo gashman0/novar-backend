@@ -3,8 +3,10 @@ import cors from 'cors'
 import authRouter from "./routes/user/auth-routes.js";
 import adminAuthRouter from "./routes/admin/admin-auth-routes.js";
 import cookieParser from "cookie-parser";
+import { countryRestriction } from "./middleware/country-restriction.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(
     cors({
@@ -36,6 +38,9 @@ app.get('/health', (req, res) => {
     message: 'AvendCrest API is healthy'
   });
 });
+
+// Apply country restrictions to all application routes
+app.use(countryRestriction);
 
 app.use('/', authRouter);
 app.use('/admin', adminAuthRouter);
