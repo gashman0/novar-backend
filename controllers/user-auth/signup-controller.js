@@ -4,6 +4,7 @@ import Referral from "../../models/referral-model.js";
 import bcrypt from "bcryptjs";
 import { sendEmail } from "../../services/mail/mail-service.js";
 import { welcomeEmailTemplate } from "../../services/mail/templates/welcome-email.js";
+import { adminNewUserEmailTemplate } from "../../services/mail/templates/admin-new-user-email.js";
 
 export const signup = async (req, res) => {
   let session;
@@ -130,15 +131,39 @@ export const signup = async (req, res) => {
       createdUser = user;
     });
 
-    // 9. Send welcome email after successful account creation
+    // 9. Prepare welcome email
     const welcomeEmail = welcomeEmailTemplate(createdUser.name);
 
-    await sendEmail({
-      to: createdUser.email,
-      subject: welcomeEmail.subject,
-      html: welcomeEmail.html,
-      text: welcomeEmail.text,
-    });
+    // 10. Prepare admin notification
+    const adminEmail = adminNewUserEmailTemplate(createdUser);
+
+    // Send both emails independently after successful registration
+    const [welcomeResult, adminResult] = await Promise.all([
+      sendEmail({
+        to: createdUser.email,
+        subject: welcomeEmail.subject,
+        html: welcomeEmail.html,
+        text: welcomeEmail.text,
+      }),
+
+      sendEmail({
+        to: process.env.ADMIN_EMAIL,
+        subject: adminEmail.subject,
+        html: adminEmail.html,
+        text: adminEmail.text,
+      }),
+    ]);
+
+    if (!welcomeResult.success) {
+      console.error("Welcome email failed:", welcomeResult.error);
+    }
+
+    if (!adminResult.success) {
+      console.error(
+        "Admin registration notification failed:",
+        adminResult.error,
+      );
+    }
 
     // 9. Return successful response
     return res.status(201).json({
