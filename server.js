@@ -1,9 +1,9 @@
-
 import "dotenv/config";
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import startWalletPriceUpdateJob from "./utils/wallet-price-update-job.js";
 import startInvestmentProcessingJob from "./utils/investment-processing-job.js";
+import { initializeGeoIP } from "./config/geoip.js";
 
 const port = process.env.PORT || 5003;
 
@@ -19,6 +19,11 @@ const startServer = async () => {
     await connectDB();
 
     console.log("[STARTUP] MongoDB connection successful.");
+    console.log("[STARTUP] Loading GeoIP database...");
+
+    await initializeGeoIP();
+
+    console.log("[STARTUP] GeoIP database initialized.");
 
     console.log("[STARTUP] Starting wallet price update job...");
 
@@ -41,7 +46,6 @@ const startServer = async () => {
     server.on("error", (error) => {
       console.error("[SERVER ERROR]", error);
     });
-
   } catch (error) {
     console.error("[STARTUP FAILED]", error);
     console.error("[STARTUP STACK]", error.stack);
