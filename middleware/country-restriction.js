@@ -50,7 +50,7 @@ export const countryRestriction = (req, res, next) => {
 
     return res.status(503).json({
       success: false,
-      message: "Location verification is temporarily unavailable.",
+      message: "This service is not available in your location",
       code: "LOCATION_CHECK_UNAVAILABLE",
     });
   }
