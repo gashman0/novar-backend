@@ -1,3 +1,6 @@
+
+import { getCountryCode } from "../config/geoip.js";
+
 const BLOCKED_COUNTRIES = new Set(
   (process.env.BLOCKED_COUNTRIES || "")
     .split(",")
@@ -7,28 +10,24 @@ const BLOCKED_COUNTRIES = new Set(
 
 const COUNTRY_CODE_REGEX = /^[A-Z]{2}$/;
 
-import { getCountryCode } from "../config/geoip.js";
-
 export const countryRestriction = (req, res, next) => {
   // Allow CORS preflight requests through.
   if (req.method === "OPTIONS") {
     return next();
   }
 
-  // Allow local development requests without a public IP.
-  if (
-    process.env.NODE_ENV !== "production" &&
-    (req.ip === "::1" || req.ip === "127.0.0.1")
-  ) {
-    return next();
-  }
-
   try {
-    const visitorIP = req.ip;
+    // Use the configured test IP in development.
+    // Production always uses the actual request IP.
+    const visitorIP =
+      process.env.NODE_ENV === "production"
+        ? req.ip
+        : process.env.GEOIP_TEST_IP || req.ip;
 
     const countryCode = getCountryCode(visitorIP)?.toUpperCase();
 
     console.log("[GEOIP DEBUG]", {
+      environment: process.env.NODE_ENV,
       visitorIP,
       visitorIPs: req.ips,
       socketIP: req.socket.remoteAddress,
@@ -44,6 +43,7 @@ export const countryRestriction = (req, res, next) => {
       });
     }
 
+    // Block visitors from restricted countries.
     if (BLOCKED_COUNTRIES.has(countryCode)) {
       return res.status(403).json({
         success: false,
@@ -52,7 +52,7 @@ export const countryRestriction = (req, res, next) => {
       });
     }
 
-    next();
+    return next();
   } catch (error) {
     console.error("[GEOIP] Country restriction error:", error);
 
