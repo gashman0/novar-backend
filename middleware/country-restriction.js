@@ -1,4 +1,3 @@
-
 const BLOCKED_COUNTRIES = new Set(
   (process.env.BLOCKED_COUNTRIES || "")
     .split(",")
@@ -25,7 +24,16 @@ export const countryRestriction = (req, res, next) => {
   }
 
   try {
-    const countryCode = getCountryCode(req.ip)?.toUpperCase();
+    const visitorIP = req.ip;
+
+    const countryCode = getCountryCode(visitorIP)?.toUpperCase();
+
+    console.log("[GEOIP DEBUG]", {
+      visitorIP,
+      visitorIPs: req.ips,
+      socketIP: req.socket.remoteAddress,
+      countryCode,
+    });
 
     // Fail closed if a visitor's country cannot be identified.
     if (!countryCode || !COUNTRY_CODE_REGEX.test(countryCode)) {
@@ -50,7 +58,7 @@ export const countryRestriction = (req, res, next) => {
 
     return res.status(503).json({
       success: false,
-      message: "This service is not available in your location",
+      message: "Location verification is temporarily unavailable.",
       code: "LOCATION_CHECK_UNAVAILABLE",
     });
   }
