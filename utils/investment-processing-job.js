@@ -15,16 +15,16 @@ const runInvestmentProcessing = async () => {
   isProcessing = true;
 
   try {
-    console.log("Starting investment processing...");
+    // console.log("Starting investment processing...");
 
     // Always accrue eligible ROI before attempting maturity settlement.
     const roiResult = await processInvestmentROI();
 
-    console.log("ROI accrual result:", roiResult);
+    // console.log("ROI accrual result:", roiResult);
 
     const settlementResult = await processMaturedInvestments();
 
-    console.log("Maturity settlement result:", settlementResult);
+    // console.log("Maturity settlement result:", settlementResult);
 
     console.log("Investment processing completed.");
   } catch (error) {
