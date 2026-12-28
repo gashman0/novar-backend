@@ -1,4 +1,3 @@
-
 import { getCountryCode } from "../config/geoip.js";
 
 const BLOCKED_COUNTRIES = new Set(
@@ -28,9 +27,14 @@ export const countryRestriction = (req, res, next) => {
 
     console.log("[GEOIP DEBUG]", {
       environment: process.env.NODE_ENV,
-      visitorIP,
+      visitorIP: req.ip,
       visitorIPs: req.ips,
       socketIP: req.socket.remoteAddress,
+
+      forwardedFor: req.headers["x-forwarded-for"],
+      cfConnectingIP: req.headers["cf-connecting-ip"],
+      realIP: req.headers["x-real-ip"],
+
       countryCode,
     });
 
