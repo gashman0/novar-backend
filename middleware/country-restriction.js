@@ -20,7 +20,7 @@ export const countryRestriction = (req, res, next) => {
     // Production always uses the actual request IP.
     const visitorIP =
       process.env.NODE_ENV === "production"
-        ? req.ip
+        ? req.headers["cf-connecting-ip"]
         : process.env.GEOIP_TEST_IP || req.ip;
 
     const countryCode = getCountryCode(visitorIP)?.toUpperCase();
